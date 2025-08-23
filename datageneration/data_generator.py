@@ -2,7 +2,7 @@ import pandas as pd
 import numpy as np
 import random
 from datetime import datetime, timedelta
-from typing import Dict, Tuple
+from typing import Dict, Tuple, Optional
 
 
 class LivestockDataGenerator:
@@ -419,56 +419,57 @@ class LivestockDataGenerator:
 
                 # Base weight progression: start from birth weight, gradually increase to adult range
                 if movement_idx == 0:
-                    # First movement - close to birth weight but slightly higher
-                    current_weight = initial_weight + random.uniform(5, 15)
+                    # First movement - start with a reasonable young weight
+                    min_start_weight = weight_range[0]
+                    max_start_weight = min(weight_range[1] * 0.6, initial_weight + 20)
+                    current_weight = random.uniform(min_start_weight, max_start_weight)
                 else:
-                    # Calculate progressive weight based on age factor
-                    # Early movements: closer to young weight range
-                    # Later movements: closer to adult/market weight range
-                    if age_factor < 0.3:  # Young stage
-                        young_range = self.weight_ranges[animal["animal_type"]][
-                            "calf"
-                            if animal["animal_type"] in ["cow", "bull", "ox"]
-                            else "lamb"
-                            if animal["animal_type"] == "sheep"
-                            else "kid"
-                            if animal["animal_type"] == "goat"
-                            else "piglet"
-                            if animal["animal_type"] == "pig"
-                            else "fawn"
-                        ]
-                        target_weight = random.uniform(*young_range)
-                    elif age_factor > 0.7:  # Market stage
-                        market_range = self.weight_ranges[animal["animal_type"]][
-                            "market"
-                        ]
-                        target_weight = random.uniform(*market_range)
-                    else:  # Adult stage
-                        adult_range = self.weight_ranges[animal["animal_type"]]["adult"]
-                        target_weight = random.uniform(*adult_range)
-
-                    # Ensure progressive weight gain from previous movement
-                    previous_weight = (
-                        movements_data[-1]["weight"]
-                        if movements_data
-                        else initial_weight
-                    )
-
-                    # Calculate minimum weight (must be higher than previous)
-                    min_weight = previous_weight + random.uniform(
-                        1, 5
-                    )  # Always gain some weight
-                    current_weight = max(min_weight, target_weight)
-
-                    # Add some natural variation but keep it increasing
-                    current_weight += random.uniform(0, 10)
-
-                # Ensure current weight is never below previous weight
-                if movements_data:
+                    # Get previous weight to ensure progression
                     previous_weight = movements_data[-1]["weight"]
-                    current_weight = max(
-                        current_weight, previous_weight + random.uniform(0.5, 3)
+
+                    # Calculate target weight based on age progression
+                    progress_factor = (
+                        movement_idx / (movements_per_animal - 1)
+                        if movements_per_animal > 1
+                        else 0
                     )
+
+                    # Progressive target: start weight -> market weight
+                    start_weight_range = self.weight_ranges[animal["animal_type"]].get(
+                        "calf",
+                        self.weight_ranges[animal["animal_type"]].get(
+                            "lamb",
+                            self.weight_ranges[animal["animal_type"]].get(
+                                "kid",
+                                self.weight_ranges[animal["animal_type"]].get(
+                                    "piglet",
+                                    self.weight_ranges[animal["animal_type"]].get(
+                                        "fawn", weight_range
+                                    ),
+                                ),
+                            ),
+                        ),
+                    )
+
+                    market_weight_range = self.weight_ranges[animal["animal_type"]][
+                        "market"
+                    ]
+
+                    # Linear interpolation between young and market weight
+                    target_min = start_weight_range[0] + progress_factor * (
+                        market_weight_range[0] - start_weight_range[0]
+                    )
+                    target_max = start_weight_range[1] + progress_factor * (
+                        market_weight_range[1] - start_weight_range[1]
+                    )
+
+                    # Ensure minimum weight gain from previous movement
+                    min_gain = random.uniform(2, 8)  # Always gain 2-8 kg
+                    min_weight = previous_weight + min_gain
+                    target_weight = random.uniform(target_min, target_max)
+
+                    # Take the higher of minimum gain or target progression
+                    current_weight = max(min_weight, target_weight)
 
                 # Cap at reasonable maximum for the animal type
                 max_weights = {
@@ -699,9 +700,14 @@ class LivestockDataGenerator:
         return "grazing"  # fallback
 
     def generate_complete_dataset(
-        self, num_animals: int = 100, missing_data_percentage: float = 0.15
+        self, num_animals: int = 100, missing_data_percentage: Optional[float] = None
     ) -> Dict[str, pd.DataFrame]:
         """Generate complete realistic dataset with exact specifications and missing movements"""
+        
+        # Generate random missing percentage between 25-35% if not specified
+        if missing_data_percentage is None:
+            missing_data_percentage = random.uniform(0.25, 0.35)
+            print(f"Randomly selected missing data percentage: {missing_data_percentage:.1%}")
 
         print("Generating owners (10 farms, 5 markets, 2 abattoirs)...")
         owners_df = self.generate_owners(num_farms=10, num_markets=5, num_abattoirs=2)
@@ -734,8 +740,11 @@ class LivestockDataGenerator:
 def main():
     """Generate and save realistic livestock data"""
 
-    # Initialize generator
-    generator = LivestockDataGenerator(seed=42)
+    # Initialize generator with random seed for variability
+    import time
+    random_seed = int(time.time()) % 10000  # Use current time as seed
+    generator = LivestockDataGenerator(seed=random_seed)
+    print(f"Using random seed: {random_seed}")
 
     # Generate complete dataset with exact specifications
     datasets = generator.generate_complete_dataset(num_animals=100)
@@ -743,7 +752,7 @@ def main():
     # Save to CSV files
     print("\nSaving datasets...")
 
-    datasets["movements"].to_csv("data/realistic_movement_data.csv", index=False)
+    datasets["movements"].to_csv("_data-test/movement_data2.csv", index=False)
     print(
         f"✓ Saved {len(datasets['movements'])} movements to data/realistic_movement_data.csv"
     )
