@@ -120,10 +120,12 @@ class LivestockDataGenerator:
 
         return pd.DataFrame(owners_data)
 
-    def generate_cph_locations(
-        self, owners_df: pd.DataFrame, locations_per_owner: Tuple[int, int] = (1, 4)
-    ) -> pd.DataFrame:
-        """Generate CPH locations owned by each owner using ccppp.csv data"""
+    def generate_cph_locations(self, owners_df: pd.DataFrame) -> pd.DataFrame:
+        """Generate CPH locations owned by each owner using ccppp.csv data
+        
+        95% of farms operate within single CPH areas (1 location)
+        5% are large multi-CPH operations (2-4 locations)
+        """
 
         # Load county-parish data from ccppp.csv
         try:
@@ -233,11 +235,15 @@ class LivestockDataGenerator:
         locations_data = []
 
         for _, owner in owners_df.iterrows():
-            # Number of locations this owner has
-            num_locations = random.randint(*locations_per_owner)
-
-            # Markets and abattoirs typically have only 1 location
-            if owner["owner_type"] in ["market", "abattoir"]:
+            # Implement 95% single-CPH rule for farms
+            if owner["owner_type"] == "farm":
+                # 95% of farms have single CPH (1 location), 5% have multiple (2-4 locations)
+                if random.random() < 0.95:
+                    num_locations = 1  # Single CPH operation
+                else:
+                    num_locations = random.randint(2, 4)  # Multi-CPH operation
+            else:
+                # Markets and abattoirs typically have only 1 location
                 num_locations = 1
 
             for loc_idx in range(num_locations):
@@ -745,7 +751,7 @@ def main():
     random_seed = int(time.time()) % 10000  # Use current time as seed
     generator = LivestockDataGenerator(seed=random_seed)
     print(f"Using random seed: {random_seed}")
-
+§
     # Generate complete dataset with exact specifications
     datasets = generator.generate_complete_dataset(num_animals=100)
 
