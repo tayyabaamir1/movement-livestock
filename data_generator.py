@@ -120,6 +120,49 @@ class LivestockDataGenerator:
 
         return pd.DataFrame(owners_data)
 
+    def generate_owners_from_locations(
+        self, locations_df: pd.DataFrame
+    ) -> pd.DataFrame:
+        """Generate owners data based on existing CPH locations"""
+        import random
+
+        owners_data = []
+
+        # Get unique owner IDs and types from locations
+        unique_owners = locations_df[
+            ["owner_id", "location_type", "location_name"]
+        ].drop_duplicates("owner_id")
+
+        for _, row in unique_owners.iterrows():
+            owner_id = row["owner_id"]
+            location_type = row["location_type"]
+            location_name = row["location_name"]
+
+            # Generate phone number
+            area_code = f"{random.randint(1000, 1999):04d}"
+            local_number = f"{random.randint(100000, 999999):06d}"
+            phone = f"01{area_code[1:]}-{local_number}"
+
+            # Generate established year based on type
+            if location_type == "farm":
+                established_year = random.randint(1950, 2020)
+            elif location_type == "market":
+                established_year = random.randint(1970, 2010)
+            else:  # abattoir
+                established_year = random.randint(1960, 2000)
+
+            owners_data.append(
+                {
+                    "owner_id": owner_id,
+                    "owner_name": location_name,  # Use location name as owner name
+                    "owner_type": location_type,
+                    "phone": phone,
+                    "established_year": established_year,
+                }
+            )
+
+        return pd.DataFrame(owners_data)
+
     def generate_cph_locations(
         self, owners_df: pd.DataFrame, locations_per_owner: Tuple[int, int] = (1, 4)
     ) -> pd.DataFrame:
@@ -703,17 +746,31 @@ class LivestockDataGenerator:
         self, num_animals: int = 100, missing_data_percentage: Optional[float] = None
     ) -> Dict[str, pd.DataFrame]:
         """Generate complete realistic dataset with exact specifications and missing movements"""
-        
+
         # Generate random missing percentage between 25-35% if not specified
         if missing_data_percentage is None:
             missing_data_percentage = random.uniform(0.25, 0.35)
-            print(f"Randomly selected missing data percentage: {missing_data_percentage:.1%}")
+            print(
+                f"Randomly selected missing data percentage: {missing_data_percentage:.1%}"
+            )
 
-        print("Generating owners (10 farms, 5 markets, 2 abattoirs)...")
-        owners_df = self.generate_owners(num_farms=10, num_markets=5, num_abattoirs=2)
+        print("Reading existing CPH locations...")
+        try:
+            locations_df = pd.read_csv("data/cph_locations.csv")
+            print(f"✓ Loaded {len(locations_df)} locations from data/cph_locations.csv")
 
-        print("Generating CPH locations...")
-        locations_df = self.generate_cph_locations(owners_df)
+            # Generate owners based on existing locations
+            print("Generating owners based on CPH locations...")
+            owners_df = self.generate_owners_from_locations(locations_df)
+            print(f"✓ Generated {len(owners_df)} owners matching CPH locations")
+
+        except FileNotFoundError:
+            print("⚠ CPH locations file not found, generating new data...")
+            print("Generating owners (10 farms, 5 markets, 2 abattoirs)...")
+            owners_df = self.generate_owners(
+                num_farms=10, num_markets=5, num_abattoirs=2
+            )
+            locations_df = self.generate_cph_locations(owners_df)
 
         print("Generating animals...")
         animals_df = self.generate_animals(num_animals)
@@ -742,6 +799,7 @@ def main():
 
     # Initialize generator with random seed for variability
     import time
+
     random_seed = int(time.time()) % 10000  # Use current time as seed
     generator = LivestockDataGenerator(seed=random_seed)
     print(f"Using random seed: {random_seed}")
@@ -754,7 +812,7 @@ def main():
 
     datasets["movements"].to_csv("_data-test/movement_data2.csv", index=False)
     print(
-        f"✓ Saved {len(datasets['movements'])} movements to data/realistic_movement_data.csv"
+        f"✓ Saved {len(datasets['movements'])} movements to _data-test/movement_data2.csv"
     )
 
     # Also save the complete movements for comparison
@@ -768,8 +826,9 @@ def main():
     datasets["owners"].to_csv("data/cph_owners.csv", index=False)
     print(f"✓ Saved {len(datasets['owners'])} owners to data/cph_owners.csv")
 
-    datasets["locations"].to_csv("data/cph_locations.csv", index=False)
-    print(f"✓ Saved {len(datasets['locations'])} locations to data/cph_locations.csv")
+    # datasets["locations"].to_csv("data/cph_locations.csv", index=False)
+    # print(f"✓ Saved {len(datasets['locations'])} locations to data/cph_locations.csv")
+    print("✓ Skipped saving locations - using existing data/cph_locations.csv")
 
     datasets["animals"].to_csv("data/animals.csv", index=False)
     print(f"✓ Saved {len(datasets['animals'])} animals to data/animals.csv")
