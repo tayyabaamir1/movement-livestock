@@ -2,7 +2,7 @@
 Test script for the ML Anomaly Detection Pipeline
 """
 
-from ml_anomaly_detection import LivestockAnomalyDetector
+from archive.ml_anomaly_detection import LivestockAnomalyDetector
 import os
 
 

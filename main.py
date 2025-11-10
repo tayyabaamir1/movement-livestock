@@ -11,6 +11,7 @@ from matplotlib import pyplot as plt
 MOVEMENTDATA = "_data-test/movement_data2.csv"
 NEWMOVEMENTDATA = "_data-test/movement_data2_new.csv"
 target_animal = "sheep"
+animals = ["deer", "sheep", "pig", "cow", "bull", "ox", "goat"]
 
 # DATA CLEAINING
 df = pd.read_csv(MOVEMENTDATA)
@@ -25,7 +26,6 @@ print(df)
 # INITIAL ANALYSIS
 print(df["animal_id"].nunique(), "individual animals")
 print(len(df) / df["animal_id"].nunique(), "average movements\n")
-animals = ["deer", "sheep", "pig", "cow", "bull", "ox", "goat"]
 for i in animals:
     animal = df.query(f'animal_type == "{i}"')
     print(animal["animal_id"].nunique(), i.capitalize())

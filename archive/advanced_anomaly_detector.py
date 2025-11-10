@@ -6,7 +6,7 @@ Identifies specific anomaly types and generates detailed reports
 import pandas as pd
 from datetime import timedelta
 import os
-from ml_anomaly_detection import LivestockAnomalyDetector
+from archive.ml_anomaly_detection import LivestockAnomalyDetector
 import warnings
 
 warnings.filterwarnings("ignore")

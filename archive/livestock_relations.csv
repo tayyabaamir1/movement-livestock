@@ -1,0 +1,143 @@
+Farm,Field,Direction,Animal,Partner,Trades
+Oak Farm,Field 2,sells,deer,County Livestock Market,1
+Oak Farm,Field 2,sells,sheep,County Livestock Market,1
+Oak Farm,Field 2,sells,cow,County Market,1
+Green Ranch,Field 2,sells,goat,County Livestock Market,1
+Stone Agricultural,Field 2,sells,deer,County Livestock Market,1
+Stone Agricultural,Field 2,sells,cow,Central Livestock Market,1
+Valley Ranch,Field 1,sells,pig,United Market,1
+Valley Ranch,Field 1,sells,sheep,County Market,2
+Dale Agricultural,Field 2,sells,cow,County Livestock Market,1
+Oak Farm,Field 4,sells,ox,United Market,1
+Oak Farm,Field 4,sells,pig,County Market,1
+Valley Agricultural,Field 2,sells,cow,County Market,1
+Field Ranch,Field 1,sells,bull,Central Livestock Market,1
+Field Ranch,Field 1,sells,deer,Central Livestock Market,1
+Stone Farm,Field 3,sells,sheep,County Livestock Market,1
+Manor Farm,Field 1,sells,ox,County Livestock Market,2
+Manor Farm,Field 1,sells,sheep,Central Livestock Market,1
+Field Ranch,Field 3,sells,sheep,County Livestock Market,1
+Field Ranch,Field 3,sells,cow,County Livestock Market,2
+Field Ranch,Field 4,sells,sheep,United Market,1
+Stone Farm,Field 1,sells,cow,County Livestock Market,1
+Valley Agricultural,Field 3,sells,cow,Central Livestock Market,1
+Valley Agricultural,Field 3,sells,deer,County Market,1
+Stone Farm,Field 2,sells,sheep,United Market,1
+Stone Farm,Field 2,sells,goat,County Livestock Market,1
+Stone Farm,Field 2,sells,bull,County Livestock Market,1
+Stone Farm,Field 2,sells,pig,Central Livestock Market,1
+Valley Ranch,Field 3,sells,bull,County Livestock Market,1
+Valley Ranch,Field 3,sells,goat,Central Livestock Market,1
+Manor Farm,Field 3,sells,ox,Central Livestock Market,1
+Valley Ranch,Field 2,sells,bull,County Livestock Market,1
+Valley Ranch,Field 2,sells,ox,United Market,1
+Dale Agricultural,Field 1,sells,goat,Central Livestock Market,1
+Dale Agricultural,Field 1,sells,bull,County Livestock Market,1
+Oak Farm,Field 1,sells,cow,United Market,1
+Oak Farm,Field 1,sells,bull,United Market,1
+Green Ranch,Field 1,sells,goat,County Market,1
+Green Ranch,Field 1,sells,cow,United Market,1
+Dale Agricultural,Field 3,sells,cow,County Livestock Market,1
+Dale Agricultural,Field 3,sells,bull,United Market,1
+Stone Farm,Field 4,sells,deer,County Livestock Market,1
+Stone Farm,Field 4,sells,bull,Central Livestock Market,1
+Stone Farm,Field 4,sells,goat,United Market,1
+Valley Agricultural,Field 1,sells,deer,County Livestock Market,1
+Valley Agricultural,Field 1,sells,bull,County Livestock Market,1
+Valley Agricultural,Field 4,sells,sheep,Central Livestock Market,1
+Valley Agricultural,Field 4,sells,bull,County Livestock Market,1
+Valley Agricultural,Field 4,sells,cow,County Livestock Market,1
+Manor Farm,Field 2,sells,ox,Central Livestock Market,1
+Manor Farm,Field 2,sells,sheep,County Market,1
+Field Ranch,Field 2,sells,deer,Central Livestock Market,1
+Field Ranch,Field 2,sells,bull,County Market,1
+Field Ranch,Field 2,sells,pig,County Market,1
+Field Ranch,Field 2,sells,ox,County Livestock Market,1
+Stone Agricultural,Field 1,sells,ox,County Livestock Market,1
+Oak Farm,Field 3,sells,goat,County Market,1
+Oak Farm,Field 3,sells,ox,Central Livestock Market,1
+Oak Farm,Field 3,sells,cow,County Livestock Market,1
+Oak Farm,Field 2,buys,cow,County Livestock Market,1
+Oak Farm,Field 2,buys,bull,County Livestock Market,1
+Green Ranch,Field 2,buys,cow,Central Livestock Market,1
+Green Ranch,Field 2,buys,goat,County Market,1
+Stone Agricultural,Field 2,buys,sheep,County Livestock Market,1
+Valley Ranch,Field 1,buys,pig,United Market,1
+Valley Ranch,Field 1,buys,sheep,County Market,1
+Dale Agricultural,Field 2,buys,goat,Central Livestock Market,1
+Dale Agricultural,Field 2,buys,cow,County Livestock Market,1
+Oak Farm,Field 4,buys,bull,United Market,1
+Oak Farm,Field 4,buys,ox,County Livestock Market,1
+Valley Agricultural,Field 2,buys,cow,United Market,1
+Valley Agricultural,Field 2,buys,deer,County Livestock Market,1
+Stone Farm,Field 3,buys,sheep,United Market,1
+Field Ranch,Field 1,buys,sheep,Central Livestock Market,1
+Manor Farm,Field 1,buys,ox,Central Livestock Market,2
+Manor Farm,Field 1,buys,sheep,County Market,1
+Field Ranch,Field 3,buys,cow,County Livestock Market,2
+Field Ranch,Field 3,buys,sheep,United Market,1
+Field Ranch,Field 4,buys,bull,Central Livestock Market,1
+Field Ranch,Field 4,buys,ox,United Market,1
+Stone Farm,Field 1,buys,cow,County Livestock Market,1
+Stone Farm,Field 1,buys,goat,Central Livestock Market,1
+Stone Farm,Field 2,buys,ox,Central Livestock Market,1
+Valley Ranch,Field 3,buys,bull,County Market,1
+Valley Ranch,Field 3,buys,sheep,County Market,1
+Valley Ranch,Field 3,buys,ox,United Market,1
+Manor Farm,Field 3,buys,pig,Central Livestock Market,1
+Valley Ranch,Field 2,buys,sheep,Central Livestock Market,1
+Valley Ranch,Field 2,buys,ox,Central Livestock Market,1
+Dale Agricultural,Field 1,buys,bull,Central Livestock Market,1
+Oak Farm,Field 1,buys,sheep,County Livestock Market,1
+Oak Farm,Field 1,buys,goat,County Market,1
+Green Ranch,Field 1,buys,goat,County Livestock Market,1
+Stone Farm,Field 4,buys,deer,County Livestock Market,1
+Stone Farm,Field 4,buys,goat,County Livestock Market,1
+Dale Agricultural,Field 3,buys,bull,United Market,2
+Valley Agricultural,Field 1,buys,deer,County Market,1
+Valley Agricultural,Field 1,buys,sheep,Central Livestock Market,1
+Valley Agricultural,Field 1,buys,bull,County Livestock Market,1
+Valley Agricultural,Field 4,buys,cow,County Market,1
+Valley Agricultural,Field 4,buys,bull,County Livestock Market,1
+Manor Farm,Field 2,buys,ox,County Livestock Market,2
+Field Ranch,Field 2,buys,deer,Central Livestock Market,2
+Field Ranch,Field 2,buys,bull,County Market,1
+Field Ranch,Field 2,buys,ox,County Livestock Market,1
+Field Ranch,Field 2,buys,sheep,County Livestock Market,1
+Stone Agricultural,Field 1,buys,ox,County Livestock Market,1
+Stone Agricultural,Field 1,buys,deer,County Livestock Market,1
+Stone Agricultural,Field 1,buys,cow,Central Livestock Market,1
+Stone Agricultural,Field 1,buys,sheep,Central Livestock Market,1
+Oak Farm,Field 3,buys,deer,County Livestock Market,1
+Oak Farm,Field 3,buys,pig,County Market,1
+Oak Farm,Field 2,sends,ox,County Processing Plant,1
+Valley Ranch,Field 3,sends,cow,County Processing Plant,1
+Stone Farm,Field 3,sends,cow,County Processing Plant,2
+Stone Farm,Field 3,sends,deer,Royal Abattoir,1
+Stone Farm,Field 3,sends,goat,Royal Abattoir,1
+Stone Farm,Field 3,sends,bull,County Processing Plant,2
+Manor Farm,Field 3,sends,deer,Royal Abattoir,1
+Manor Farm,Field 3,sends,pig,County Processing Plant,1
+Field Ranch,Field 2,sends,sheep,County Processing Plant,1
+Oak Farm,Field 4,sends,bull,County Processing Plant,1
+Green Ranch,Field 1,sends,goat,Royal Abattoir,1
+Valley Agricultural,Field 4,sends,sheep,Royal Abattoir,1
+Oak Farm,Field 1,sends,deer,Royal Abattoir,1
+Oak Farm,Field 1,sends,bull,County Processing Plant,1
+Stone Agricultural,Field 1,sends,sheep,County Processing Plant,3
+Stone Agricultural,Field 1,sends,bull,County Processing Plant,1
+Oak Farm,Field 3,sends,cow,Royal Abattoir,1
+Oak Farm,Field 3,sends,pig,County Processing Plant,1
+Stone Farm,Field 1,sends,goat,County Processing Plant,1
+Stone Farm,Field 1,sends,bull,Royal Abattoir,1
+Green Ranch,Field 2,sends,goat,County Processing Plant,1
+Green Ranch,Field 2,sends,pig,Royal Abattoir,2
+Field Ranch,Field 3,sends,deer,Royal Abattoir,1
+Field Ranch,Field 1,sends,goat,Royal Abattoir,1
+Manor Farm,Field 1,sends,ox,Royal Abattoir,2
+Field Ranch,Field 4,sends,cow,Royal Abattoir,1
+Manor Farm,Field 2,sends,sheep,County Processing Plant,1
+Stone Agricultural,Field 2,sends,ox,Royal Abattoir,1
+Stone Agricultural,Field 2,sends,deer,Royal Abattoir,1
+Stone Farm,Field 2,sends,sheep,Royal Abattoir,1
+Dale Agricultural,Field 2,sends,cow,Royal Abattoir,1

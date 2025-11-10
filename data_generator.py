@@ -724,7 +724,7 @@ class LivestockDataGenerator:
         # Save missing movements log for analysis
         missing_log_df = pd.DataFrame(missing_movements_log)
         if len(missing_log_df) > 0:
-            missing_log_df.to_csv("data/missing_movements_log.csv", index=False)
+            # missing_log_df.to_csv("data/missing_movements_log.csv", index=False)
             print(f"✓ Removed {len(missing_log_df)} movements to create inferable gaps")
             print(f"✓ Missing movements log saved to data/missing_movements_log.csv")
 

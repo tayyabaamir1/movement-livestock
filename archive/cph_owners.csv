@@ -1,0 +1,35 @@
+owner_id,owner_name,owner_type,phone,established_year
+OWN-0001,River Farm,farm,01586-397903,1971
+OWN-0002,Brook Farm,farm,01989-166367,1960
+OWN-0003,Valley Farm,farm,01427-669250,1982
+OWN-0004,Meadow Farm,farm,01010-104111,1970
+OWN-0005,Wood Agricultural,farm,01163-142888,1978
+OWN-0006,Oakley Farm,farm,01370-151353,1973
+OWN-0007,Thornfield Farm,farm,01510-951573,1963
+OWN-0008,Greenfield Farm,farm,01134-603630,2020
+OWN-0009,Field Holdings,farm,01302-466103,1979
+OWN-0010,Manor Farms,farm,01102-229544,1986
+OWN-0011,Riverside Farm,farm,01226-816746,1986
+OWN-0012,Hillside Farm,farm,01112-677508,1989
+OWN-0013,Dale Ranch,farm,01143-313351,1960
+OWN-0014,Sunset Farm,farm,01450-959472,1974
+OWN-0015,Willow Farm,farm,01240-682033,2013
+OWN-0016,Pine Farm,farm,01459-685697,1990
+OWN-0017,Creek Farm,farm,01300-157248,2004
+OWN-0018,River Holdings,farm,01108-267123,1972
+OWN-0019,Wood Ranch,farm,01618-523370,1958
+OWN-0020,Hill Holdings,farm,01163-855920,2001
+OWN-0021,Stone Farm,farm,01657-968893,1960
+OWN-0022,Golden Farm,farm,01003-895377,1991
+OWN-0023,Silver Farm,farm,01510-148156,2016
+OWN-0024,Crown Farm,farm,01766-717033,1989
+OWN-0025,Wood Estate,farm,01060-957144,1964
+OWN-0026,Cedar Farm,farm,01390-999448,2019
+OWN-0027,Maple Farm,farm,01117-449006,1995
+OWN-0028,Royal Market,market,01161-944762,2000
+OWN-0029,United Market,market,01201-978804,1987
+OWN-0030,Central Market,market,01624-372337,1978
+OWN-0031,United Livestock Market,market,01472-404512,1971
+OWN-0032,County Market,market,01317-538228,2009
+OWN-0033,National Abattoir,abattoir,01432-173910,1989
+OWN-0034,Central Abattoir,abattoir,01375-540172,1988
