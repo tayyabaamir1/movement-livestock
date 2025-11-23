@@ -2,44 +2,30 @@ import pandas as pd
 import numpy as np
 import random
 from datetime import datetime, timedelta
-from typing import Dict, Tuple, Optional
+from typing import Dict, List
 
 
 class LivestockDataGenerator:
     def __init__(self, seed=42):
-        """Initialize the livestock data generator with realistic parameters"""
+        """Initialize the livestock data generator with simplified parameters"""
         random.seed(seed)
         np.random.seed(seed)
 
-        # Define weight ranges by life stage
-        self.weight_ranges = {
-            "cow": {"calf": (40, 80), "adult": (400, 900), "market": (500, 800)},
-            "bull": {"calf": (40, 80), "adult": (400, 900), "market": (500, 800)},
-            "ox": {"calf": (40, 80), "adult": (400, 900), "market": (500, 800)},
-            "sheep": {"lamb": (10, 25), "adult": (40, 90), "market": (45, 80)},
-            "goat": {"kid": (8, 20), "adult": (25, 60), "market": (30, 50)},
-            "pig": {"piglet": (8, 20), "adult": (80, 350), "market": (90, 200)},
-            "deer": {"fawn": (15, 30), "adult": (60, 200), "market": (80, 150)},
+        # Generate holding numbers (farm/market/abattoir identifiers)
+        self.holdings = {
+            "farms": [f"{i:04d}" for i in range(1001, 1051)],  # 50 farms: 1001-1050
+            "markets": [f"{i:04d}" for i in range(2001, 2006)],  # 5 markets: 2001-2005
+            "abattoirs": [
+                f"{i:04d}" for i in range(3001, 3003)
+            ],  # 2 abattoirs: 3001-3002
         }
 
-        # Define price ranges by life stage (£ per animal)
-        self.price_ranges = {
-            "cow": {"calf": (100, 400), "adult": (800, 2000), "market": (1000, 1500)},
-            "bull": {"calf": (100, 400), "adult": (800, 2000), "market": (1000, 1500)},
-            "ox": {"calf": (100, 400), "adult": (800, 2000), "market": (1000, 1500)},
-            "sheep": {"lamb": (30, 80), "adult": (60, 200), "market": (80, 150)},
-            "goat": {"kid": (15, 40), "adult": (30, 120), "market": (40, 80)},
-            "pig": {"piglet": (20, 50), "adult": (100, 400), "market": (120, 250)},
-            "deer": {"fawn": (40, 100), "adult": (120, 400), "market": (150, 300)},
-        }
-
-        # Movement type probabilities
-        self.movement_probs = {
-            "grazing": 0.80,  # 80% grazing movements
-            "sale": 0.15,  # 15% sales
-            "market": 0.03,  # 3% market movements
-            "slaughter": 0.02,  # 2% slaughter
-        }
+        # All holding numbers combined
+        self.all_holdings = (
+            self.holdings["farms"]
+            + self.holdings["markets"]
+            + self.holdings["abattoirs"]
+        )
 
     def generate_owners(
         self, num_farms: int = 10, num_markets: int = 5, num_abattoirs: int = 2

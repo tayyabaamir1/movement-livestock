@@ -12,7 +12,7 @@ def test_ml_pipeline():
     # Check if data files exist
     if not os.path.exists("data/complete_movement_data.csv"):
         print("Movement data not found. Generating data first...")
-        from data_generator import LivestockDataGenerator
+        from archive.data_generator import LivestockDataGenerator
 
         generator = LivestockDataGenerator()
         # Generate complete dataset which includes both complete and missing movements
