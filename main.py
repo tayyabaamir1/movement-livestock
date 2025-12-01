@@ -6,6 +6,7 @@ import networkx as nx
 import re
 import csv
 from matplotlib import pyplot as plt
+from typing import Hashable
 
 # VARIABLES
 MOVEMENTDATA = "data/movement_data/complete_movements.csv"
@@ -261,9 +262,10 @@ def predict_movement_sequence(
 
 
 def find_most_likely_route(
-    index: int,
+    index: Hashable,
     df,
 ):
+    """Return the most likely route and suggested dates within the given window."""
     """Return the most likely route and suggested dates within the given window."""
 
     animal_type = df.loc[index, "animal_type"]
@@ -306,69 +308,97 @@ def find_most_likely_route(
     if pd.isna(avg_interval_days) or avg_interval_days <= 0:
         avg_interval_days = max(time_period_days, 1)  # fallback: use window length
 
-    max_steps = max(1, min(int(time_period_days / avg_interval_days) + 1, 10))
+    # Allow more steps: use 50% of average interval for calculation, cap at 20
+    max_steps = max(3, min(int(time_period_days / (avg_interval_days * 0.5)) + 1, 20))
 
-    # Learn threshold from graph probabilities
-    all_probs = []
-    for _, _, data in G.edges(data=True):
-        count = data["animal_types"].get(animal_type, 0)
-        if count > 0:
-            total = sum(data["animal_types"].values())
-            if total:
-                all_probs.append(count / total)
+    # Try multiple probability thresholds with fallback strategies
+    thresholds_to_try = [0.05, 0.03, 0.01, 0.005, 0.001]
+    best_path = None
+    best_prob = 0.0
+    second_prob = 0.0
 
-    if all_probs:
-        probability_threshold = float(np.percentile(all_probs, 25))
-    else:
-        probability_threshold = 0.05
-
-    # Diagnostic prints
-    print(f"DEBUG - start_location: {start_location}")
-    print(f"DEBUG - dest_location: {dest_location}")
-    print(f"DEBUG - animal_type: {animal_type}")
-    print(f"DEBUG - start_location in G: {start_location in G}")
-    print(f"DEBUG - dest_location in G: {dest_location in G}")
-    print(f"DEBUG - number of nodes in G: {G.number_of_nodes()}")
-    print(f"DEBUG - number of edges in G: {G.number_of_edges()}")
-    print(f"DEBUG - difference in time: {end_date - start_date}, {avg_interval_days}")
-
-    try:
-        paths = list(
-            nx.all_simple_paths(G, start_location, dest_location, cutoff=max_steps)
-        )
-    except nx.NetworkXNoPath:
-        return None
-
-    if not paths:
-        return None
-
-    path_scores = []
-    for path in paths:
-        path_prob = 1.0
-        for i in range(len(path) - 1):
-            from_loc, to_loc = path[i], path[i + 1]
-            predictions = predict_next_movements(
-                G,
-                from_loc,
-                animal_type,
-                num_predictions=20,
-                threshold=probability_threshold,
+    for probability_threshold in thresholds_to_try:
+        try:
+            paths = list(
+                nx.all_simple_paths(G, start_location, dest_location, cutoff=max_steps)
             )
-            step_lookup = dict(predictions)
-            step_prob = step_lookup.get(to_loc)
-            if step_prob is None:
-                path_prob = 0
-                break
-            path_prob *= step_prob
+        except (nx.NetworkXNoPath, nx.NodeNotFound):
+            paths = []
 
-        if path_prob > 0:
-            path_scores.append((path, path_prob))
+        if not paths:
+            continue
 
-    if not path_scores:
+        path_scores = []
+        for path in paths:
+            path_prob = 1.0
+            for i in range(len(path) - 1):
+                from_loc, to_loc = path[i], path[i + 1]
+                predictions = predict_next_movements(
+                    G,
+                    from_loc,
+                    animal_type,
+                    num_predictions=20,
+                    threshold=probability_threshold,
+                )
+                step_lookup = dict(predictions)
+                step_prob = step_lookup.get(to_loc)
+                if step_prob is None:
+                    path_prob = 0
+                    break
+                path_prob *= step_prob
+
+            if path_prob > 0:
+                path_scores.append((path, path_prob))
+
+        if path_scores:
+            path_scores.sort(key=lambda x: x[1], reverse=True)
+            best_prob = path_scores[0][1]
+            second_prob = path_scores[1][1] if len(path_scores) > 1 else 0.0
+            best_path = path_scores[0][0]
+            break  # Found valid path, stop trying lower thresholds
+
+    # Fallback Strategy 1: Try shortest path if no probabilistic path found
+    if best_path is None and start_location in G and dest_location in G:
+        try:
+            if nx.has_path(G, start_location, dest_location):
+                best_path = nx.shortest_path(G, start_location, dest_location)
+                best_prob = 0.001  # Low probability marker for fallback
+        except (nx.NetworkXNoPath, nx.NodeNotFound):
+            pass
+
+    # Fallback Strategy 2: Direct connection if exists
+    if best_path is None and G.has_edge(start_location, dest_location):
+        best_path = [start_location, dest_location]
+        best_prob = 0.001
+
+    # Fallback Strategy 3: Most common destination from start_location
+    if best_path is None and start_location in G:
+        try:
+            out_edges = G.out_edges(start_location, data=True)
+            if out_edges:
+                # Find most common destination by total_trades
+                best_dest = None
+                max_trades = 0
+                for _, to_loc, data in out_edges:
+                    trades = data.get("total_trades", 0)
+                    if trades > max_trades:
+                        max_trades = trades
+                        best_dest = to_loc
+
+                if (
+                    best_dest
+                    and best_dest in G
+                    and nx.has_path(G, best_dest, dest_location)
+                ):
+                    path_to_dest = nx.shortest_path(G, best_dest, dest_location)
+                    best_path = [start_location] + path_to_dest
+                    best_prob = 0.0005
+        except (nx.NetworkXNoPath, nx.NodeNotFound):
+            pass
+
+    # If still no path found, give up
+    if best_path is None:
         return None
-
-    path_scores.sort(key=lambda x: x[1], reverse=True)
-    best_path = path_scores[0][0]
 
     # Suggest dates for each hop using learned interval, scaling to fit window if needed
     suggested = []
@@ -408,14 +438,85 @@ print(f"Total: {len(df)} | Missing: {len(missing_movements_df)}")
 
 print(missing_movements_df)
 
-print(find_most_likely_route(missing_movements_df.index[0], df))
+# Predict all missing movements and insert them into df
+inferred_movements = []
 
+for idx, row in missing_movements_df.iterrows():
+    route = find_most_likely_route(idx, df)
+    if route is None:
+        continue
+
+    # Build synthetic movement records for each hop in the route (excluding first and last)
+    # First location is prev_dest (already recorded), last is from_name (already recorded)
+    animal_id = row["animal_id"]
+    animal_type = row["animal_type"]
+
+    # Create movements for intermediate hops
+    for i in range(len(route) - 1):
+        from_loc_name = route[i][0]
+        to_loc_name = route[i + 1][0]
+        movement_date = route[i + 1][1]  # Date when arriving at next location
+
+        # Look up CPH codes from location names
+        from_cph_row = cph[cph["location_name"] == from_loc_name]
+        to_cph_row = cph[cph["location_name"] == to_loc_name]
+
+        if from_cph_row.empty or to_cph_row.empty:
+            continue
+
+        from_cph = from_cph_row.iloc[0]["cph"]
+        to_cph = to_cph_row.iloc[0]["cph"]
+        from_type = from_cph_row.iloc[0]["location_type"]
+        to_type = to_cph_row.iloc[0]["location_type"]
+
+        # Determine movement type
+        if from_type == "farm" and to_type == "farm":
+            movement_type = "grazing"
+        elif from_type == "farm" and to_type == "market":
+            movement_type = "sale"
+        elif from_type == "market" and to_type == "farm":
+            movement_type = "purchase"
+        elif to_type == "abattoir":
+            movement_type = "slaughter"
+        else:
+            movement_type = ""
+
+        inferred_movements.append(
+            {
+                "source_holding": from_cph,
+                "destination_holding": to_cph,
+                "animal_id": animal_id,
+                "transfer_date": pd.Timestamp(movement_date),
+                "animal_type": animal_type,
+                "from_name": from_loc_name,
+                "to_name": to_loc_name,
+                "from_type": from_type,
+                "to_type": to_type,
+                "movement_type": movement_type,
+                "inferred": True,  # Mark as inferred
+            }
+        )
+
+print(f"\nInferred {len(inferred_movements)} missing movements")
+
+# Mark existing movements as not inferred
+df["inferred"] = False
+
+# Append inferred movements to df
+if inferred_movements:
+    inferred_df = pd.DataFrame(inferred_movements)
+    df = pd.concat([df, inferred_df], ignore_index=True)
+    df.sort_values(["animal_id", "transfer_date"], inplace=True)
+    df.reset_index(drop=True, inplace=True)
+    print(f"Total movements after inference: {len(df)}")
 
 df.drop(columns=["prev_dest", "prev_date"], inplace=True)
 
 # plt.show()
 # SAVING NEW FILE
 df.sort_values(["animal_id", "transfer_date"], inplace=True)
-df.drop("Unnamed: 0", axis=1, inplace=True)
-df.reset_index(inplace=True)
+if "Unnamed: 0" in df.columns:
+    df.drop("Unnamed: 0", axis=1, inplace=True)
+df.reset_index(drop=True, inplace=True)
 df.to_csv(NEWMOVEMENTDATA, index=False)
+print(f"\nSaved refactored movements to {NEWMOVEMENTDATA}")

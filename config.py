@@ -10,8 +10,8 @@ COMPATIBLE_LOCATION_WEIGHT = 4.0 → Strong bias (~25-30% to preferred locations
 COMPATIBLE_LOCATION_WEIGHT = 10.0 → Very strong bias (~40-60% to preferred locations)
 COMPATIBLE_LOCATION_WEIGHT = 100.0 → Almost exclusive (~90%+ to compatible locations only)"""
 
-UNIQUE_ANIMALS_PER_SPECIES = 50
-MOVEMENTS_PER_ANIMAL = 30  # Maximum number of movements to generate per animal
+UNIQUE_ANIMALS_PER_SPECIES = 70
+MOVEMENTS_PER_ANIMAL = 40  # Maximum number of movements to generate per animal
 MIN_DAYS_BETWEEN_MOVEMENTS = 20  # Minimum days between movements
 MAX_DAYS_BETWEEN_MOVEMENTS = 180  # Maximum days between movements (half a year)
 MOVEMENT_DROP_RATE = (
